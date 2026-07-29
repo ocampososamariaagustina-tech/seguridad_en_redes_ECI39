@@ -1,0 +1,25 @@
+services:
+  mailserver:
+    image: ghcr.io/docker-mailserver/docker-mailserver:latest
+    container_name: mailserver
+    # Provide the FQDN of your mail server here (Your DNS MX record should point to this value)
+    hostname: mail.$FAKE_DOMAIN
+    env_file: ".env"
+    ports:
+      #IMAP without security
+      - "143:143"
+      #SMTP without STARTTLS
+      - "587:587"
+
+      - "25:25"
+      - "465:465"
+      - "993:993"
+    volumes:
+      - ./docker-data/dms/mail-data/:/var/mail/
+      - ./docker-data/dms/mail-state/:/var/mail-state/
+      - ./docker-data/dms/mail-logs/:/var/log/mail/
+      - ./docker-data/dms/config/:/tmp/docker-mailserver/
+      - /etc/localtime:/etc/localtime:ro
+    cap_add:
+      - NET_ADMIN # For Fail2Ban to work
+    restart: always
