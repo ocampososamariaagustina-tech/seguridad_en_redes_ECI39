@@ -1,0 +1,284 @@
+/* @theme fit
+ * BUT FIT lecture template reproduced for Marp.
+ * cyan #00A9DF (primary bands/titles), red #E4002B (accent ticks/logo),
+ * header grey #E6E6E6. Font: Arial (Liberation Sans fallback).
+ *
+ * Markdown-first: styles native Markdown output (h1, ul/li, table, img, p).
+ * Slide classes: lead (title) | section (divider) | columns (2 cols) | content
+ */
+@import 'default';
+
+:root {
+  --cyan: #00A9DF;
+  --red:  #E4002B;
+  --grey: #E6E6E6;
+  --code-bg:     #F1F3F4;   /* gray behind code + code blocks */
+  --code-border: #D7DDE2;
+  --code-fg:     #1B2A36;
+}
+
+/* ---------- base / content slides ---------- */
+section {
+  font-family: Arial, 'Liberation Sans', Helvetica, sans-serif;
+  font-size: 25px;
+  color: #111;
+  padding: 82px 46px 52px 48px;
+  /* textual content starts at the top, just below the header bar */
+  display: flex; flex-direction: column; justify-content: flex-start;
+  /* chrome painted as stacked background layers (top layer first):
+     red header tick, grey header bar, white page */
+  background:
+    linear-gradient(var(--red),  var(--red))  no-repeat 14px 12px / 5px 36px,
+    linear-gradient(var(--grey), var(--grey)) no-repeat 0    0    / 100% 60px,
+    #fff;
+}
+
+/* slide title sits inside the grey header bar */
+section h1 {
+  position: absolute;
+  top: 0; left: 40px; right: 120px;
+  height: 60px; line-height: 60px; margin: 0;
+  font-size: 30px; font-weight: 600;
+  color: var(--cyan);
+  white-space: nowrap; overflow: hidden;
+}
+/* small FIT logo, top-right of the header */
+section::before {
+  content: "";
+  position: absolute; top: 10px; right: 18px;
+  width: 120px; height: 40px;
+  background: url('assets/logo-fit.png') no-repeat right center / contain;
+}
+
+/* footer IS the cyan bar (foreground, so it always covers content edges) */
+section footer {
+  left: 0; right: 0; bottom: 0; height: 34px; line-height: 34px;
+  padding: 0 74px 0 0;                 /* clear the red line + slide number */
+  background: var(--cyan); z-index: 5;
+  text-align: right;                   /* deck name sits at the right */
+  color: #fff; font-size: 14px; font-weight: 600;
+  opacity: 1; text-shadow: none;
+}
+section footer::after {   /* red vertical line, between deck name and slide number */
+  content: ""; position: absolute; right: 54px; top: 6px;
+  width: 5px; height: 22px; background: var(--red);
+}
+/* slide number (Marp pagination) at the far right, after deck name + red line */
+section::after {
+  position: absolute; right: 16px; left: auto; text-align: right;
+  bottom: 0; height: 34px; line-height: 34px;
+  padding: 0; margin: 0;
+  color: #fff; font-size: 14px; font-weight: 600;
+  text-shadow: none; z-index: 6;
+}
+section.lead footer, section.section footer { display: none; }
+section.lead::after, section.section::after { content: none; display: none; }
+
+/* ---------- bullets (native Markdown lists) ---------- */
+section ul, section ol { margin: 0 0 .2em 0; padding-left: 1.1em; list-style: none; }
+section > ul, section > ol { padding-left: 0; }
+section li {
+  position: relative; padding-left: 1.05em;
+  margin: .12em 0; line-height: 1.18;
+}
+section li::before {
+  content: ""; position: absolute; left: 0; top: .46em;
+  width: .42em; height: .42em; border-radius: 50%;
+  background: var(--cyan);
+}
+/* level-0 larger, deeper levels smaller (like the deck) */
+section > ul > li { font-size: 27px; }
+section ul ul li { font-size: 22px; color: #222; }
+section ul ul li::before { width: .38em; height: .38em; top: .5em; }
+
+/* ---------- COLUMNS (two-column body, no wrapper divs) ----------
+   Each top-level Markdown list becomes one column; anything else
+   (tables, images, paragraphs) spans the full width on its own row. */
+section.columns {
+  flex-flow: row wrap;
+  align-items: flex-start; align-content: flex-start;
+  gap: 0 28px;
+}
+section.columns > ul, section.columns > ol { flex: 1 1 0; min-width: 0; }
+section.columns > *:not(ul):not(ol) { flex: 0 0 100%; width: 100%; }
+
+/* ---------- SPLIT (two-content layout: text one side, picture the other) ----
+   Block order in the markdown follows the source x-positions, so the picture
+   lands on the same side as in the PPTX. Tables/notes take a full-width row. */
+section.split {
+  flex-flow: row wrap;
+  align-items: flex-start; align-content: flex-start;
+  gap: 0 26px;
+}
+section.split > ul, section.split > ol { flex: 1 1 0; min-width: 0; }
+/* half-width column fits far less text per line than a full-width body, so the
+   bullets step down a size (PowerPoint shrank them the same way via autofit) */
+section.split > ul > li { font-size: 21px; }
+section.split ul ul li { font-size: 18px; }
+section.split > p:has(img) {
+  flex: 1 1 0; min-width: 0;
+  margin: 0; align-self: center;
+}
+section.split > p:has(img) img { max-height: 470px; max-width: 100%; }
+section.split > table, section.split > p:not(:has(img)) { flex: 0 0 100%; width: 100%; }
+/* when a table shares the slide, the picture gives up height so the table's
+   last rows are not pushed under the footer */
+section.split:has(> table) > p:has(img) img { max-height: 260px; }
+section.split:has(> table) > table { font-size: 17px; margin-top: 0; }
+
+/* ---------- plain paragraphs (small notes from loose text boxes) ---------- */
+section.content > p, section.columns > p { font-size: 18px; color: #555; margin: .15em 0; }
+
+/* ---------- images (native Markdown) ---------- */
+section img { max-height: 230px; max-width: 100%; object-fit: contain; }
+section p:has(img) {
+  display: flex; flex-wrap: wrap; gap: 14px;
+  justify-content: center; align-items: center;
+  margin: 8px 0 40px; font-size: inherit; color: inherit;
+}
+
+/* ---------- FIGURE (slide whose whole body is one picture) ----------
+   The picture is maximized: its box spans the full area between the header bar
+   and the cyan footer, and `object-fit: contain` scales the bitmap up or down
+   into that box, centered, aspect ratio preserved. The 610px height is
+   720 (slide) - 68 (top padding, clears the header) - 42 (bottom, clears the
+   footer); slide height is 720px for both 4:3 and 16:9, and the width stays
+   relative, so this holds at either size. */
+section.figure { padding: 68px 24px 42px; justify-content: center; }
+section.figure p:has(img) { margin: 0; gap: 0; }
+section.figure img {
+  width: 100%; height: 610px;
+  max-width: none; max-height: none;
+  object-fit: contain;
+}
+
+/* ---------- code: inline `code` and fenced code blocks ---------- */
+section code {
+  font-family: Consolas, 'DejaVu Sans Mono', 'Courier New', monospace;
+  font-size: .84em;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  padding: .06em .32em;
+  border-radius: 3px;
+  border: 1px solid var(--code-border);
+}
+section pre {
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-left: 4px solid var(--cyan);   /* accent edge, matches deck chrome */
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin: .25em 0 40px;
+  font-size: 19px; line-height: 1.32;
+  overflow: auto;
+  box-shadow: none;
+}
+/* inside a block, the <code> is transparent so the <pre> gray shows through
+   (also neutralises marp-core's highlight.js background) */
+section pre code, section pre code.hljs {
+  background: none; border: 0; padding: 0;
+  font-size: inherit; border-radius: 0;
+  color: var(--code-fg);
+  display: block; white-space: pre;
+}
+
+/* ---------- tables (native Markdown pipe tables) ---------- */
+section table {
+  border-collapse: collapse; width: 100%;
+  font-size: 19px; margin: .2em 0 40px;
+}
+section th, section td {
+  border: 1px solid #cfd8dc; padding: 4px 9px;
+  text-align: left; vertical-align: top;
+}
+section th { background: var(--cyan); color: #fff; font-weight: 700; }
+section tbody tr:nth-child(even) td { background: #f2fafd; }
+
+/* ---------- LEAD (title slide) ---------- */
+section.lead {
+  padding: 0;
+  background:
+    linear-gradient(var(--cyan), var(--cyan)) no-repeat 0 0 / 100% 375px,
+    #fff;
+}
+section.lead::before { content: none; }
+section.lead h1 {
+  position: absolute; top: 150px; left: 60px; right: 60px;
+  height: auto; line-height: 1.12; white-space: normal;
+  text-align: right; color: #fff;
+  font-size: 46px; font-weight: 800;
+}
+section.lead .subtitle {
+  position: absolute; top: 400px; left: 60px; right: 60px;
+  text-align: center; font-size: 27px; font-weight: 700; color: #111; margin: 0;
+}
+section.lead .authors {
+  position: absolute; top: 452px; left: 60px; right: 60px;
+  text-align: center; font-size: 20px; color: #777; margin: 0; line-height: 1.3;
+}
+section.lead .titlelogo {
+  position: absolute; right: 60px; bottom: 96px;
+  width: 300px; height: auto; max-height: none;
+}
+section.lead .date {
+  position: absolute; right: 60px; bottom: 40px;
+  font-size: 18px; color: #777; margin: 0;
+}
+/* picture(s) carried by the source title slide (QR code to the materials):
+   bottom-left, opposite the BUT FIT logo */
+section.lead .titlepics {
+  position: absolute; left: 44px; bottom: 36px;
+  display: flex; gap: 12px; align-items: flex-end; margin: 0;
+}
+section.lead .titlepics img {
+  width: auto; height: auto;
+  max-width: 250px; max-height: 250px;
+}
+
+/* ---------- SECTION (divider: title, optional subtitle line) ---------- */
+section.section {
+  padding: 0;
+  background:
+    linear-gradient(var(--cyan), var(--cyan)) no-repeat 0 0 / 100% 375px,
+    #fff;
+  display: block;
+}
+section.section::before { content: none; }
+section.section h1 {
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 375px; line-height: 375px; margin: 0;
+  text-align: center; white-space: normal;
+  color: #fff; font-size: 44px; font-weight: 700;
+}
+/* section-header layouts carry a subtitle line ("Networking 101"): lift the
+   title so both sit centred inside the cyan band */
+section.section:has(> p:not(:has(img))) h1 { height: 300px; line-height: 300px; }
+section.section > p:not(:has(img)) {
+  position: absolute; top: 296px; left: 60px; right: 60px;
+  margin: 0; text-align: center;
+  color: #fff; font-size: 26px; font-weight: 600; opacity: .95;
+}
+/* a decorative picture on a divider goes in the white area below the band */
+section.section > p:has(img) {
+  position: absolute; top: 405px; left: 0; right: 0;
+  display: flex; justify-content: center; margin: 0;
+}
+section.section > p:has(img) img { max-height: 250px; }
+
+/* ---------- BLUE (the deck's 'Blue page' layout: full-cyan statement) ------- */
+section.blue {
+  padding: 40px 60px;
+  background: var(--cyan);
+  justify-content: center; align-items: center;
+}
+section.blue::before { content: none; }
+section.blue > * { color: #fff; text-align: center; margin: 0; }
+section.blue > p { font-size: 64px; font-weight: 800; }
+section.blue h1 {
+  position: static; height: auto; line-height: 1.15;
+  white-space: normal; color: #fff; font-size: 52px;
+}
+
+/* ---------- URL links in accent red ---------- */
+a { color: var(--red); text-decoration: none; }
+a:hover { text-decoration: underline; }
