@@ -9,8 +9,8 @@ During the course, participants will learn about the basic principles of compute
 * Monday: Computer Networking and Security 101
 * Tuesday: PKI, TLS/SSL and exploiting HTTP
 * Wednesday: Exploiting DNS and SMTP
-* Thursday: Exploiting LAN pt.1 
-* Friday: Exploiting LAN pt.2 and Final Test
+* Thursday: Layer2 and Layer3 Attacks 
+* Friday: WiFi, Conclusion and Final Test
 
 ### Resources
 * [official course page](https://eci.dc.uba.ar/cursos-eci/n3-vesely/)
